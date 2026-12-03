@@ -28,7 +28,20 @@ function main(): void {
     fail(`entry is ${chars.length} characters, gate allows 1-${MAX_CHARS}`);
   }
   if (ENTRY.trim().length === 0) fail("entry is blank");
-  if (ENTRY.includes("\t")) fail("entry has a tab");
+// Newlines are the recipe's own line breaks; tabs and carriage returns
+// are not. Any other control character is rejected too.
+  if (ENTRY.includes("\t") || ENTRY.includes("\r")) {
+    fail("entry has a tab or carriage return");
+  }
+  const badControl = chars.some((ch) => {
+    const code = ch.codePointAt(0) as number;
+    return (
+      code < 32 &&
+      ch !== String.fromCharCode(10) &&
+      ch !== String.fromCharCode(9)
+    );
+  });
+  if (badControl) fail("entry has a control character");
   if (/ {2,}/.test(ENTRY)) fail("entry has a double space");
   if (ENTRY !== ENTRY.trim()) fail("entry has stray surrounding whitespace");
   if (!ENTRY.includes("1.") || !ENTRY.includes("5.")) {
